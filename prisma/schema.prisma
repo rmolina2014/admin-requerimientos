@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  PROJECT_MANAGER
+  DEVELOPER
+}
+
+enum ProjectStatus {
+  PLANIFICACION
+  EN_PROGRESO
+  PRUEBAS
+  COMPLETADO
+}
+
+enum RequirementStatus {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+  EN_PROGRESO
+  COMPLETADO
+}
+
+enum RequirementPriority {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum TaskStatus {
+  POR_HACER
+  EN_PROGRESO
+  EN_REVISION
+  COMPLETADO
+}
+
+enum TaskPriority {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      UserRole @default(DEVELOPER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  assignedTasks Task[] @relation("assignedTasks")
+  createdProjects Project[]
+  createdRequirements Requirement[]
+  createdTasks Task[] @relation("createdTasks")
+
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(PLANIFICACION)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  createdById String
+  createdBy   User          @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  requirements Requirement[]
+  tasks       Task[]
+
+  @@map("projects")
+}
+
+model Requirement {
+  id                String             @id @default(cuid())
+  title             String
+  description       String?
+  category          String?
+  acceptanceCriteria String?
+  priority          RequirementPriority @default(MEDIA)
+  status            RequirementStatus   @default(PENDIENTE)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  // Relations
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User    @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  tasks       Task[]
+
+  @@map("requirements")
+}
+
+model Task {
+  id             String       @id @default(cuid())
+  title          String
+  description    String?
+  priority       TaskPriority @default(MEDIA)
+  status         TaskStatus   @default(POR_HACER)
+  estimatedHours Float?
+  dueDate        DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  // Relations
+  projectId      String?
+  project        Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  requirementId  String?
+  requirement    Requirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  assignedToId   String?
+  assignedTo     User?        @relation("assignedTasks", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById    String
+  createdBy      User         @relation("createdTasks", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@map("tasks")
+}
