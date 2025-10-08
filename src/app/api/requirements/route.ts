@@ -1,28 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { db } from '@/lib/db'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url)
-    const projectId = searchParams.get('projectId')
-
-    const where = projectId ? { projectId } : {}
-
-    const requirements = await prisma.requirement.findMany({
-      where,
+    const requirements = await db.requirement.findMany({
       include: {
         project: {
-          select: { id: true, name: true }
-        },
-        createdBy: {
-          select: { id: true, name: true, email: true }
-        },
-        tasks: {
-          select: { id: true, status: true }
-        },
-        _count: {
           select: {
-            tasks: true
+            name: true
           }
         }
       },
@@ -34,49 +19,34 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(requirements)
   } catch (error) {
     console.error('Error fetching requirements:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch requirements' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error fetching requirements' }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const {
-      title,
-      description,
-      category,
-      acceptanceCriteria,
-      priority,
-      projectId,
-      createdById
-    } = body
+    const { title, description, category, acceptanceCriteria, priority, projectId } = body
 
-    if (!title || !projectId || !createdById) {
-      return NextResponse.json(
-        { error: 'Title, projectId, and createdById are required' },
-        { status: 400 }
-      )
+    if (!title || !description || !category || !projectId) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    const requirement = await prisma.requirement.create({
+    const requirement = await db.requirement.create({
       data: {
         title,
         description,
         category,
         acceptanceCriteria,
-        priority: priority || 'MEDIA',
+        priority: priority || 'MEDIUM',
         projectId,
-        createdById
+        status: 'PENDING'
       },
       include: {
         project: {
-          select: { id: true, name: true }
-        },
-        createdBy: {
-          select: { id: true, name: true, email: true }
+          select: {
+            name: true
+          }
         }
       }
     })
@@ -84,9 +54,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(requirement, { status: 201 })
   } catch (error) {
     console.error('Error creating requirement:', error)
-    return NextResponse.json(
-      { error: 'Failed to create requirement' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error creating requirement' }, { status: 500 })
   }
 }

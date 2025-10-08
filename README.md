@@ -1,426 +1,216 @@
-# Sistema de Gestión de Requerimientos
+# ReqManager - Sistema de Gestión de Requerimientos
 
-Una aplicación completa para la gestión de proyectos de software, requerimientos funcionales y asignación de tareas mediante un tablero Kanban.
+Una aplicación completa para la toma de requerimientos funcionales de software y asignación de tareas a programadores, con una interfaz minimalista moderna.
 
-## 🚀 Características Principales
+**Versión 1.1.0** - Incluye sistema de fechas y exportación PDF
 
-### Dashboard Minimalista y Moderno
-- ✅ Diseño limpio con Tailwind CSS y componentes shadcn/ui
-- ✅ Interfaz responsive y profesional
-- ✅ Paleta de colores grises minimalista
-- ✅ Navegación intuitiva entre módulos
+## ✨ Características Principales
 
-### Gestión de Proyectos
-- ✅ Creación y visualización de proyectos
-- ✅ Estados de proyecto: Planificación, En Progreso, Pruebas, Completado
-- ✅ Contador de requerimientos y tareas por proyecto
-- ✅ Modal de creación de proyectos con validación
+### 📋 Gestión de Proyectos
+- Creación y seguimiento de proyectos
+- Estados: Planificación, En Progreso, Pruebas, Completado
+- Dashboard con estadísticas en tiempo real
 
-### Sistema de Requerimientos Funcionales
-- ✅ Formulario completo para requerimientos
-- ✅ Campos: título, descripción, categoría, criterios de aceptación, prioridad
-- ✅ Estados: Pendiente, Aprobado, Rechazado, En Progreso, Completado
-- ✅ Prioridades: Baja, Media, Alta, Urgente
+### 📝 Captura de Requerimientos Funcionales
+- Formulario completo para requerimientos funcionales
+- Campos: título, descripción, categoría, criterios de aceptación
+- **🆕 Sistema de fechas**: Inicio y fin de requerimientos
+- Sistema de prioridades: Baja, Media, Alta, Urgente
+- Estados: Pendiente, Aprobado, Rechazado, En Progreso, Completado
 
-### Asignación de Tareas a Programadores
-- ✅ Tablero Kanban con 4 columnas: Por Hacer, En Progreso, En Revisión, Completado
-- ✅ Asignación de tareas a desarrolladores
-- ✅ Seguimiento de prioridades y fechas de entrega
-- ✅ Estimación de horas por tarea
+### 👥 Asignación de Tareas
+- Tablero Kanban con 4 columnas
+- Asignación de tareas a desarrolladores
+- **🆕 Seguimiento temporal**: Fechas de inicio, fin y límite
+- Seguimiento de prioridades y fechas de entrega
+- Estimación de horas
 
-### Base de Datos Completa
-- ✅ Modelo relacional con Prisma ORM
-- ✅ Usuarios con roles: Admin, Project Manager, Developer
-- ✅ Relaciones entre proyectos, requerimientos y tareas
-- ✅ SQLite para desarrollo fácil
-- ✅ Datos de ejemplo incluidos
+### 📄 Exportación a PDF
+- **🆕 Generación de reportes completos** en PDF
+- Incluye estadísticas, proyectos, requerimientos y tareas
+- Formato profesional con numeración de páginas
+- Descarga automática con fecha
 
-### API RESTful
-- ✅ Endpoints completos para CRUD de proyectos, requerimientos y tareas
-- ✅ Manejo de errores y validaciones
-- ✅ Inclusiones de datos relacionados
-- ✅ Arquitectura RESTful consistente
+### 🎨 Diseño Minimalista
+- Interfaz limpia y moderna con Tailwind CSS
+- Componentes shadcn/ui de alta calidad
+- Diseño responsive y accesible
+- Paleta de colores grises minimalista
 
-## 🛠️ Tecnologías Utilizadas
+## 🛠️ Stack Tecnológico
 
-### Frontend
-- **Next.js 15** - Framework React con App Router
-- **TypeScript** - Tipado estático
-- **Tailwind CSS** - Framework CSS utilitario
-- **shadcn/ui** - Componentes UI accesibles
-- **Lucide React** - Iconos modernos
+- **Frontend**: Next.js 15 con App Router
+- **Lenguaje**: TypeScript 5
+- **Estilos**: Tailwind CSS 4
+- **Componentes**: shadcn/ui (New York style)
+- **Base de datos**: Prisma ORM con SQLite
+- **Iconos**: Lucide React
+- **Estado**: React hooks y estado local
 
-### Backend
-- **Next.js API Routes** - API RESTful
-- **Prisma ORM** - Object-Relational Mapping
-- **SQLite** - Base de datos embebida
-
-### Desarrollo
-- **ESLint** - Linting de código
-- **TypeScript** - Verificación de tipos
-
-## 📁 Estructura del Proyecto
-
-```
-app_requerimientos/
-├── prisma/
-│   ├── schema.prisma          # Esquema de base de datos
-│   └── seed.ts               # Datos de ejemplo
-├── src/
-│   ├── app/
-│   │   ├── api/              # API Routes
-│   │   │   ├── projects/     # CRUD proyectos
-│   │   │   ├── requirements/ # CRUD requerimientos
-│   │   │   ├── tasks/        # CRUD tareas
-│   │   │   └── users/        # API usuarios
-│   │   ├── globals.css       # Estilos globales
-│   │   ├── layout.tsx        # Layout principal
-│   │   ├── page.tsx          # Dashboard
-│   │   ├── projects/         # Página proyectos
-│   │   ├── requirements/     # Página requerimientos
-│   │   └── tasks/            # Página Kanban
-│   ├── components/
-│   │   └── ui/               # Componentes shadcn/ui
-│   └── lib/
-│       ├── prisma.ts         # Cliente Prisma
-│       └── utils.ts          # Utilidades
-├── components.json           # Configuración shadcn/ui
-├── package.json
-└── tailwind.config.js
-```
-
-## 🗄️ Esquema de Base de Datos
-
-### Modelo de Datos
-
-```prisma
-// Usuarios con roles
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  role      UserRole @default(DEVELOPER)
-  // Relaciones con proyectos, requerimientos y tareas
-}
-
-// Proyectos
-model Project {
-  id          String        @id @default(cuid())
-  name        String
-  description String?
-  status      ProjectStatus @default(PLANIFICACION)
-  // Relaciones con requerimientos y tareas
-}
-
-// Requerimientos funcionales
-model Requirement {
-  id                String             @id @default(cuid())
-  title             String
-  description       String?
-  category          String?
-  acceptanceCriteria String?
-  priority          RequirementPriority @default(MEDIA)
-  status            RequirementStatus   @default(PENDIENTE)
-  // Relaciones con proyecto y tareas
-}
-
-// Tareas del Kanban
-model Task {
-  id             String       @id @default(cuid())
-  title          String
-  description    String?
-  priority       TaskPriority @default(MEDIA)
-  status         TaskStatus   @default(POR_HACER)
-  estimatedHours Float?
-  dueDate        DateTime?
-  // Relaciones con proyecto, requerimiento, asignado y creador
-}
-```
-
-### Enums Disponibles
-
-```typescript
-// Roles de usuario
-enum UserRole {
-  ADMIN
-  PROJECT_MANAGER
-  DEVELOPER
-}
-
-// Estados de proyecto
-enum ProjectStatus {
-  PLANIFICACION
-  EN_PROGRESO
-  PRUEBAS
-  COMPLETADO
-}
-
-// Estados de requerimiento
-enum RequirementStatus {
-  PENDIENTE
-  APROBADO
-  RECHAZADO
-  EN_PROGRESO
-  COMPLETADO
-}
-
-// Prioridades
-enum RequirementPriority, TaskPriority {
-  BAJA
-  MEDIA
-  ALTA
-  URGENTE
-}
-
-// Estados del Kanban
-enum TaskStatus {
-  POR_HACER
-  EN_PROGRESO
-  EN_REVISION
-  COMPLETADO
-}
-```
-
-## 🔌 API Endpoints
-
-### Proyectos
-- `GET /api/projects` - Listar todos los proyectos
-- `POST /api/projects` - Crear nuevo proyecto
-- `GET /api/projects/[id]` - Obtener proyecto específico
-- `PUT /api/projects/[id]` - Actualizar proyecto
-- `DELETE /api/projects/[id]` - Eliminar proyecto
-
-### Requerimientos
-- `GET /api/requirements` - Listar requerimientos (con filtro opcional por proyecto)
-- `POST /api/requirements` - Crear requerimiento
-- `GET /api/requirements/[id]` - Obtener requerimiento específico
-- `PUT /api/requirements/[id]` - Actualizar requerimiento
-- `DELETE /api/requirements/[id]` - Eliminar requerimiento
-
-### Tareas
-- `GET /api/tasks` - Listar tareas (con filtros opcionales)
-- `POST /api/tasks` - Crear tarea
-- `GET /api/tasks/[id]` - Obtener tarea específica
-- `PUT /api/tasks/[id]` - Actualizar tarea
-- `DELETE /api/tasks/[id]` - Eliminar tarea
-
-### Usuarios
-- `GET /api/users` - Listar todos los usuarios
-- `POST /api/users` - Crear usuario
-
-## 🚀 Instalación y Ejecución
+## 🚀 Instalación y Uso
 
 ### Prerrequisitos
 - Node.js 18+
 - npm o yarn
 
-### Instalación
+### Pasos de Instalación
 
-1. **Clonar e instalar dependencias:**
+1. **Clonar el repositorio**
 ```bash
-cd app_requerimientos
+git clone <repository-url>
+cd reqmanager
+```
+
+2. **Instalar dependencias**
+```bash
 npm install
 ```
 
-2. **Configurar base de datos:**
+3. **Configurar la base de datos**
 ```bash
-# Generar cliente Prisma
-npx prisma generate
-
-# Ejecutar migraciones
-npx prisma migrate dev --name init
-
-# (Opcional) Cargar datos de ejemplo
-npx tsx prisma/seed.ts
+npm run db:push
 ```
 
-3. **Ejecutar aplicación:**
+4. **Poblar datos de ejemplo**
+```bash
+npx tsx seed.ts
+```
+
+5. **Iniciar servidor de desarrollo**
 ```bash
 npm run dev
 ```
 
-4. **Acceder a la aplicación:**
-   - Dashboard: http://localhost:3000
-   - Proyectos: http://localhost:3000/projects
-   - Requerimientos: http://localhost:3000/requirements
-   - Tareas Kanban: http://localhost:3000/tasks
+6. **Abrir en el navegador**
+```
+http://localhost:3000
+```
+
+## 📁 Estructura del Proyecto
+
+```
+src/
+├── app/                    # Páginas de Next.js App Router
+│   ├── api/               # Endpoints de la API
+│   │   ├── projects/      # API de proyectos
+│   │   ├── requirements/  # API de requerimientos
+│   │   └── tasks/         # API de tareas
+│   ├── page.tsx           # Dashboard principal
+│   └── layout.tsx         # Layout de la aplicación
+├── components/            # Componentes React
+│   ├── project-form.tsx   # Formulario de proyectos
+│   ├── requirement-form.tsx # Formulario de requerimientos
+│   ├── task-board.tsx     # Tablero Kanban
+│   └── ui/               # Componentes shadcn/ui
+├── lib/                  # Utilidades
+│   └── db.ts            # Configuración de Prisma
+└── hooks/               # Hooks personalizados
+```
+
+## 🗄️ Base de Datos
+
+### Modelo de Datos
+
+- **Users**: Usuarios con roles (Admin, Project Manager, Developer)
+- **Projects**: Proyectos con estado y fechas
+- **Requirements**: Requerimientos funcionales con prioridades
+- **Tasks**: Tareas asignadas con seguimiento
+- **ProjectAssignments**: Relación usuarios-proyectos
+
+### Estados y Prioridades
+
+**Estados de Proyecto:**
+- PLANNING (Planificación)
+- IN_PROGRESS (En Progreso)
+- TESTING (Pruebas)
+- COMPLETED (Completado)
+
+**Prioridades:**
+- LOW (Baja)
+- MEDIUM (Media)
+- HIGH (Alta)
+- URGENT (Urgente)
 
 ## 📊 Datos de Ejemplo
 
-La aplicación incluye datos de ejemplo:
+La aplicación incluye datos de ejemplo para demostración:
 
-### Usuarios
-- **Admin**: admin@example.com (ADMIN)
-- **Project Manager**: pm@example.com (PROJECT_MANAGER)
-- **Developer 1**: dev1@example.com (DEVELOPER)
-- **Developer 2**: dev2@example.com (DEVELOPER)
+- **2 Proyectos**: Sistema de Inventarios, Plataforma E-learning
+- **3 Requerimientos**: Autenticación, Control de Stock, Gestión de Cursos
+- **5 Tareas**: Asignadas a desarrolladores con diferentes estados
+- **3 Usuarios**: Admin y 2 desarrolladores
 
-### Proyectos
-1. **Sistema de Inventarios** (EN_PROGRESO)
-2. **Plataforma E-learning** (PRUEBAS)
+## 🎯 Funcionalidades Destacadas
 
-### Requerimientos (3 total)
-- Gestión de Productos (ALTA, APROBADO)
-- Reportes de Inventario (MEDIA, EN_PROGRESO)
-- Sistema de Cursos (ALTA, APROBADO)
+### Dashboard Principal
+- Estadísticas en tiempo real
+- Proyectos activos
+- Requerimientos pendientes
+- Tareas completadas
 
-### Tareas (5 total)
-- API de Productos (ALTA, EN_PROGRESO)
-- Diseño de Base de Datos (ALTA, COMPLETADO)
-- Desarrollo de Reportes (MEDIA, POR_HACER)
-- API de Cursos (ALTA, EN_REVISION)
-- Interfaz de Cursos (MEDIA, EN_PROGRESO)
+### Gestión de Proyectos
+- Vista de tarjetas con información clave
+- Contador de requerimientos y tareas
+- Estados visualmente diferenciados
 
-## 🔧 Guía de Modificaciones
+### Formularios Intuitivos
+- Validación en tiempo real
+- Diseño minimalista
+- Autocompletado de datos
+- **🆕 Selectores de fecha interactivos**
 
-### Agregar Nuevos Campos
+### Tablero Kanban
+- Arrastrar y soltar tareas
+- Filtros por estado
+- Información detallada de tareas
 
-1. **Actualizar esquema Prisma:**
-```prisma
-model Project {
-  // ... campos existentes
-  budget     Float?
-  startDate  DateTime?
-  endDate    DateTime?
-}
-```
+### Sistema de Fechas Avanzado
+- **🆕 Fechas de inicio y fin** para requerimientos
+- **🆕 Fechas de inicio, fin y límite** para tareas
+- Visualización clara en tablas
+- Calendarios interactivos para selección
 
-2. **Generar nueva migración:**
+### Exportación Profesional
+- **🆕 Generación de reportes PDF completos**
+- Estadísticas del sistema
+- Detalles de proyectos y requerimientos
+- Información completa de tareas
+- Formato profesional con paginación
+
+## ⚡ Comandos Disponibles
+
 ```bash
-npx prisma migrate dev --name add-project-fields
+# Desarrollo
+npm run dev          # Iniciar servidor de desarrollo
+npm run build        # Construir para producción
+npm run start        # Iniciar servidor de producción
+npm run lint         # Verificar código con ESLint
+
+# Base de datos
+npm run db:push      # Aplicar cambios al schema
+npm run db:studio    # Abrir Prisma Studio
+npm run db:seed      # Poblar datos de ejemplo
 ```
-
-3. **Actualizar tipos TypeScript:**
-```typescript
-interface Project {
-  // ... campos existentes
-  budget?: number
-  startDate?: string
-  endDate?: string
-}
-```
-
-4. **Actualizar componentes UI:**
-```tsx
-// Agregar campos al formulario
-<div className="grid grid-cols-4 items-center gap-4">
-  <label htmlFor="budget">Presupuesto</label>
-  <Input
-    id="budget"
-    type="number"
-    value={formData.budget}
-    onChange={(e) => handleInputChange('budget', e.target.value)}
-  />
-</div>
-```
-
-### Agregar Nuevos Estados
-
-1. **Actualizar enum en schema.prisma:**
-```prisma
-enum ProjectStatus {
-  PLANIFICACION
-  EN_PROGRESO
-  PRUEBAS
-  COMPLETADO
-  CANCELADO  // Nuevo estado
-}
-```
-
-2. **Actualizar lógica de colores:**
-```typescript
-const getStatusColor = (status: string) => {
-  switch (status) {
-    // ... casos existentes
-    case 'CANCELADO':
-      return 'bg-red-100 text-red-800'
-  }
-}
-```
-
-### Crear Nuevos Endpoints API
-
-1. **Crear archivo de ruta:**
-```typescript
-// src/app/api/projects/[id]/tasks/route.ts
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  // Lógica para obtener tareas de un proyecto
-}
-```
-
-2. **Actualizar cliente:**
-```typescript
-const response = await fetch(`/api/projects/${projectId}/tasks`)
-```
-
-### Personalizar Estilos
-
-1. **Variables CSS en globals.css:**
-```css
-:root {
-  --primary: 220 89% 56%; /* Azul personalizado */
-}
-```
-
-2. **Clases Tailwind personalizadas:**
-```javascript
-// tailwind.config.js
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        'brand': 'hsl(var(--primary))',
-      }
-    }
-  }
-}
-```
-
-## 🎯 Próximas Mejoras Sugeridas
-
-### Funcionalidades
-- [ ] Autenticación real con NextAuth.js
-- [ ] Notificaciones en tiempo real
-- [ ] Exportación de reportes (PDF/Excel)
-- [ ] Integración con Git (commits por tarea)
-- [ ] Sistema de comentarios en tareas
-- [ ] Adjuntos de archivos
-- [ ] Time tracking
-- [ ] Dashboard con métricas avanzadas
-
-### Mejoras Técnicas
-- [ ] Tests unitarios e integración
-- [ ] CI/CD pipeline
-- [ ] Dockerización
-- [ ] API GraphQL alternativa
-- [ ] Caché Redis
-- [ ] Logs estructurados
-- [ ] Monitoreo y alertas
-
-### UX/UI
-- [ ] Tema oscuro
-- [ ] Modo offline
-- [ ] Drag & drop en Kanban
-- [ ] Filtros y búsqueda avanzada
-- [ ] Vista calendario
-- [ ] Notificaciones push
-
-## 📝 Licencia
-
-Este proyecto es de uso educativo y puede ser modificado libremente para fines de aprendizaje y desarrollo.
 
 ## 🤝 Contribución
 
-Para contribuir:
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
-3. Commit tus cambios (`git commit -am 'Agrega nueva funcionalidad'`)
-4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
-5. Abre un Pull Request
+1. Fork del proyecto
+2. Crear rama de feature (`git checkout -b feature/amazing-feature`)
+3. Commit de cambios (`git commit -m 'Add amazing feature'`)
+4. Push a la rama (`git push origin feature/amazing-feature`)
+5. Abrir Pull Request
+
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT.
+
+## 🎨 Diseño y UX
+
+- **Minimalista**: Interfaz limpia sin elementos innecesarios
+- **Responsive**: Adaptable a todos los dispositivos
+- **Accesible**: Cumple con estándares WCAG
+- **Moderno**: Diseño actual con micro-interacciones sutiles
 
 ---
 
-**Desarrollado con ❤️ usando Next.js, TypeScript y Prisma**
+Desarrollado con ❤️ para facilitar la gestión de proyectos de software

@@ -1,30 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { db } from '@/lib/db'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url)
-    const projectId = searchParams.get('projectId')
-    const assignedToId = searchParams.get('assignedToId')
-
-    const where: any = {}
-    if (projectId) where.projectId = projectId
-    if (assignedToId) where.assignedToId = assignedToId
-
-    const tasks = await prisma.task.findMany({
-      where,
+    const tasks = await db.task.findMany({
       include: {
+        assignee: {
+          select: {
+            name: true
+          }
+        },
         project: {
-          select: { id: true, name: true }
+          select: {
+            name: true
+          }
         },
         requirement: {
-          select: { id: true, title: true }
-        },
-        assignedTo: {
-          select: { id: true, name: true, email: true }
-        },
-        createdBy: {
-          select: { id: true, name: true, email: true }
+          select: {
+            title: true
+          }
         }
       },
       orderBy: {
@@ -35,61 +29,46 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(tasks)
   } catch (error) {
     console.error('Error fetching tasks:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch tasks' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error fetching tasks' }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const {
-      title,
-      description,
-      priority,
-      status,
-      estimatedHours,
-      dueDate,
-      projectId,
-      requirementId,
-      assignedToId,
-      createdById
-    } = body
+    const { title, description, priority, projectId, requirementId, assigneeId, estimatedHours, dueDate } = body
 
-    if (!title || !createdById) {
-      return NextResponse.json(
-        { error: 'Title and createdById are required' },
-        { status: 400 }
-      )
+    if (!title || !projectId) {
+      return NextResponse.json({ error: 'Title and project are required' }, { status: 400 })
     }
 
-    const task = await prisma.task.create({
+    const task = await db.task.create({
       data: {
         title,
         description,
-        priority: priority || 'MEDIA',
-        status: status || 'POR_HACER',
-        estimatedHours,
-        dueDate: dueDate ? new Date(dueDate) : null,
+        priority: priority || 'MEDIUM',
         projectId,
         requirementId,
-        assignedToId,
-        createdById
+        assigneeId,
+        estimatedHours,
+        dueDate: dueDate ? new Date(dueDate) : null,
+        status: 'TODO'
       },
       include: {
+        assignee: {
+          select: {
+            name: true
+          }
+        },
         project: {
-          select: { id: true, name: true }
+          select: {
+            name: true
+          }
         },
         requirement: {
-          select: { id: true, title: true }
-        },
-        assignedTo: {
-          select: { id: true, name: true, email: true }
-        },
-        createdBy: {
-          select: { id: true, name: true, email: true }
+          select: {
+            title: true
+          }
         }
       }
     })
@@ -97,9 +76,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(task, { status: 201 })
   } catch (error) {
     console.error('Error creating task:', error)
-    return NextResponse.json(
-      { error: 'Failed to create task' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error creating task' }, { status: 500 })
   }
 }
